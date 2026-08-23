@@ -17,11 +17,17 @@ export const metadata = {
   description: "Build your vocabulary one word at a time with YAP.",
 };
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export default function RootLayout({ children }) {
   return (
-    <html 
+    <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning={true}>{children}</body>
     </html>

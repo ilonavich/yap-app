@@ -38,8 +38,10 @@ export default function VocabularyCard({
     setFlipped(false);
   }, [english_word, german_word]);
 
-  const heightClass = isStack ? "h-[400px]" : "h-80";
-  const widthClass = isStack ? "w-full max-w-md" : "w-full max-w-[280px]";
+  const heightClass = isStack
+    ? "h-[min(400px,72dvh)] min-h-[300px] sm:min-h-[360px] sm:h-[380px] md:h-[400px]"
+    : "h-72 sm:h-80";
+  const widthClass = isStack ? "w-full max-w-md" : "w-full max-w-[260px] sm:max-w-[280px]";
 
   return (
     <div className={`relative ${widthClass}`}>
@@ -85,7 +87,7 @@ export default function VocabularyCard({
         >
           {/* Front — English */}
           <div
-            className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br ${accent} p-7 text-white [backface-visibility:hidden]`}
+            className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br ${accent} p-5 sm:p-7 text-white [backface-visibility:hidden]`}
           >
             <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10" />
             <div className="pointer-events-none absolute -bottom-4 -left-4 h-24 w-24 rounded-full bg-black/10" />
@@ -107,7 +109,7 @@ export default function VocabularyCard({
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] opacity-70">
                 English
               </span>
-              <span className={`mt-3 font-bold leading-tight ${isStack ? "text-3xl" : "text-2xl"}`}>
+              <span className={`mt-3 font-bold leading-tight ${isStack ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}>
                 {english_word}
               </span>
             </div>
@@ -122,13 +124,13 @@ export default function VocabularyCard({
 
           {/* Back — German */}
           <div className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl bg-white [backface-visibility:hidden] [transform:rotateY(180deg)] dark:bg-zinc-900">
-            <div className="bg-gradient-to-r from-zinc-50 to-zinc-100 px-7 py-5 text-center dark:from-zinc-800 dark:to-zinc-900">
+            <div className="bg-gradient-to-r from-zinc-50 to-zinc-100 px-5 py-4 text-center sm:px-7 sm:py-5 dark:from-zinc-800 dark:to-zinc-900">
               <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
                 German translation
               </span>
 
               <div className="mt-2 flex items-center justify-center gap-2">
-                <p className={`font-bold text-zinc-900 dark:text-zinc-50 ${isStack ? "text-2xl" : "text-xl"}`}>
+                <p className={`font-bold text-zinc-900 dark:text-zinc-50 ${isStack ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"}`}>
                   {german_word}
                 </p>
                 <SpeakButton
@@ -152,7 +154,7 @@ export default function VocabularyCard({
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col justify-center gap-4 px-7 py-4">
+            <div className="flex flex-1 flex-col justify-center gap-3 px-5 py-3 sm:gap-4 sm:px-7 sm:py-4">
               <div className="rounded-xl bg-orange-50 px-4 py-4 dark:bg-orange-950/30">
                 <p className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
                   Example in English

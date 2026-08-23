@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { speakGerman, stopSpeaking, isSpeechSupported } from "../lib/speech";
+import { speakGerman, stopSpeaking, isSpeechSupported, initSpeechVoices } from "../lib/speech";
 
 export default function SpeakButton({
   text,
@@ -15,10 +15,7 @@ export default function SpeakButton({
 
   useEffect(() => {
     setSupported(isSpeechSupported());
-
-    if (isSpeechSupported()) {
-      window.speechSynthesis.getVoices();
-    }
+    initSpeechVoices();
   }, []);
 
   function handleClick(e) {
@@ -32,7 +29,8 @@ export default function SpeakButton({
     }
 
     const started = speakGerman(text, {
-      rate: slow ? 0.65 : 0.85,
+      rate: slow ? 0.82 : 0.96,
+      pitch: slow ? 1.08 : 1.12,
       onStart: () => setSpeaking(true),
       onEnd: () => setSpeaking(false),
       onError: () => setSpeaking(false),

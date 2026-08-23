@@ -8,7 +8,6 @@ import {
   markLearnt,
   markRepeat,
   resetPackProgress,
-  getPackProgress,
   buildStudyQueue,
 } from "../lib/progress";
 
@@ -39,7 +38,7 @@ function StackLayer({ offset, scale, opacity, className = "" }) {
   );
 }
 
-function SidePile({ label, count, variant, onClick, active }) {
+function SidePile({ label, count, variant, onClick, active, compact = false }) {
   const depth = Math.min(count, 4);
   const styles =
     variant === "learnt"
@@ -63,12 +62,14 @@ function SidePile({ label, count, variant, onClick, active }) {
       type="button"
       onClick={onClick}
       disabled={!clickable}
-      className={`flex flex-col items-center gap-2 rounded-2xl p-3 transition ${
+      className={`flex flex-col items-center gap-2 rounded-2xl transition ${
+        compact ? "flex-1 p-2" : "p-3"
+      } ${
         clickable ? "cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-900" : "cursor-default"
       } ${active ? `ring-2 ${styles.activeRing}` : ""}`}
       aria-label={`${label}: ${count} cards`}
     >
-      <div className="relative h-20 w-16">
+      <div className={`relative ${compact ? "h-14 w-12" : "h-20 w-16"}`}>
         {depth === 0 ? (
           <div
             className={`absolute inset-0 rounded-xl border-2 border-dashed border-zinc-200 dark:border-zinc-700`}
@@ -144,8 +145,10 @@ export default function CardStack({ pack }) {
     return vocabulary.find((c) => c.id === queue[0]) ?? null;
   }, [queue, vocabulary]);
 
-  const progress = getPackProgress(pack.slug, total);
-  const remaining = total - progress.learntCount;
+  const learntCount = learntIds.size;
+  const repeatCount = repeatIds.size;
+  const percent = total > 0 ? Math.round((learntCount / total) * 100) : 0;
+  const remaining = total - learntCount;
   const stackDepth = Math.min(queue.length - 1, 3);
   const isReviewMode = stackMode === "learnt";
   const isRepeatMode = stackMode === "repeat";
@@ -157,17 +160,20 @@ export default function CardStack({ pack }) {
     }, 300);
   }, []);
 
-  function refreshStacks() {
-    setLearntIds(getLearntIds(pack.slug));
-    setRepeatIds(getRepeatIds(pack.slug));
-  }
-
   function handleMarkRepeat() {
     if (!currentCard || queue.length === 0) return;
     advanceQueue("repeat");
 
+    const cardId = String(currentCard.id);
     markRepeat(pack.slug, currentCard.id);
-    refreshStacks();
+
+    setRepeatIds((prev) => new Set([...prev, cardId]));
+    setLearntIds((prev) => {
+      if (!prev.has(cardId)) return prev;
+      const next = new Set(prev);
+      next.delete(cardId);
+      return next;
+    });
 
     setQueue((prev) => {
       const without = prev.filter((id) => id !== currentCard.id);
@@ -180,13 +186,21 @@ export default function CardStack({ pack }) {
     if (!currentCard) return;
     advanceQueue("learnt");
 
+    const cardId = String(currentCard.id);
     markLearnt(pack.slug, currentCard.id);
-    refreshStacks();
+
+    setLearntIds((prev) => new Set([...prev, cardId]));
+    setRepeatIds((prev) => {
+      if (!prev.has(cardId)) return prev;
+      const next = new Set(prev);
+      next.delete(cardId);
+      return next;
+    });
 
     setQueue((prev) => {
       const next = prev.filter((id) => id !== currentCard.id);
       if (isReviewMode || isRepeatMode) return next;
-      if (next.length === 0 && getLearntIds(pack.slug).size === total) {
+      if (next.length === 0 && learntCount + 1 === total) {
         return [];
       }
       return next;
@@ -194,19 +208,32 @@ export default function CardStack({ pack }) {
   }
 
   function handleStudyRepeatStack() {
-    const repeatQueue = buildStudyQueue(vocabulary, pack.slug, false).filter((id) =>
-      getRepeatIds(pack.slug).has(String(id))
-    );
+    const repeatQueue = vocabulary
+      .filter((c) => repeatIds.has(String(c.id)) && !learntIds.has(String(c.id)))
+      .map((c) => c.id);
+
     if (repeatQueue.length === 0) return;
     setStackMode("repeat");
     setQueue(repeatQueue);
   }
 
   function handleStudyLearntStack() {
-    const learntQueue = buildStudyQueue(vocabulary, pack.slug, true);
+    const learntQueue = vocabulary
+      .filter((c) => learntIds.has(String(c.id)))
+      .map((c) => c.id);
+
     if (learntQueue.length === 0) return;
     setStackMode("learnt");
-    setQueue(learntQueue);
+    setQueue(shuffleIds(learntQueue));
+  }
+
+  function shuffleIds(ids) {
+    const arr = [...ids];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
   }
 
   function handleBackToStudy() {
@@ -231,12 +258,12 @@ export default function CardStack({ pack }) {
   }
 
   const allDone =
-    progress.learntCount === total && queue.length === 0 && stackMode === "study";
+    learntCount === total && queue.length === 0 && stackMode === "study";
 
   return (
     <div className="mx-auto w-full max-w-2xl">
       <div className="mb-8">
-        <div className="mb-2 flex items-center justify-between text-sm">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs sm:text-sm">
           <span className="font-medium text-zinc-700 dark:text-zinc-300">
             {isReviewMode ? (
               <span className="text-emerald-600 dark:text-emerald-400">
@@ -249,11 +276,11 @@ export default function CardStack({ pack }) {
             ) : (
               <>
                 <span className="text-emerald-600 dark:text-emerald-400">
-                  {progress.learntCount} learnt
+                  {learntCount} learnt
                 </span>
                 <span className="mx-2 text-zinc-300">·</span>
                 <span className="text-orange-600 dark:text-orange-400">
-                  {progress.repeatCount} to repeat
+                  {repeatCount} to repeat
                 </span>
                 <span className="mx-2 text-zinc-300">·</span>
                 <span className="text-zinc-500">{remaining} new</span>
@@ -261,21 +288,21 @@ export default function CardStack({ pack }) {
             )}
           </span>
           <span className="font-semibold text-zinc-900 dark:text-zinc-50">
-            {progress.percent}%
+            {percent}%
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
           <div
             className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500"
-            style={{ width: `${progress.percent}%` }}
+            style={{ width: `${percent}%` }}
           />
         </div>
       </div>
 
       {allDone ? (
-        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-10 text-center dark:border-emerald-900 dark:bg-emerald-950/40">
+        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-center sm:p-10 dark:border-emerald-900 dark:bg-emerald-950/40">
           <p className="text-5xl">🎉</p>
-          <h3 className="mt-4 text-2xl font-bold text-zinc-900 dark:text-zinc-50">
+          <h3 className="mt-4 text-xl font-bold text-zinc-900 sm:text-2xl dark:text-zinc-50">
             Pack complete!
           </h3>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">
@@ -300,16 +327,37 @@ export default function CardStack({ pack }) {
         </div>
       ) : currentCard ? (
         <>
-          <div className="flex items-start justify-center gap-2 sm:gap-6">
+          <div className="flex justify-center gap-3 md:hidden">
             <SidePile
               label="To repeat"
-              count={progress.repeatCount}
+              count={repeatCount}
               variant="repeat"
               onClick={handleStudyRepeatStack}
               active={isRepeatMode}
+              compact
             />
+            <SidePile
+              label="Learnt"
+              count={learntCount}
+              variant="learnt"
+              onClick={handleStudyLearntStack}
+              active={isReviewMode}
+              compact
+            />
+          </div>
 
-            <div className="relative mx-auto w-full max-w-md flex-1 pt-4" style={{ minHeight: 420 }}>
+          <div className="flex items-start justify-center gap-2 sm:gap-6">
+            <div className="hidden md:block">
+              <SidePile
+                label="To repeat"
+                count={repeatCount}
+                variant="repeat"
+                onClick={handleStudyRepeatStack}
+                active={isRepeatMode}
+              />
+            </div>
+
+            <div className="relative mx-auto w-full max-w-md flex-1 pt-4" style={{ minHeight: "min(420px, 72dvh)" }}>
               <Staple />
 
               {stackDepth >= 3 && (
@@ -368,13 +416,15 @@ export default function CardStack({ pack }) {
               )}
             </div>
 
-            <SidePile
-              label="Learnt"
-              count={progress.learntCount}
-              variant="learnt"
-              onClick={handleStudyLearntStack}
-              active={isReviewMode}
-            />
+            <div className="hidden md:block">
+              <SidePile
+                label="Learnt"
+                count={learntCount}
+                variant="learnt"
+                onClick={handleStudyLearntStack}
+                active={isReviewMode}
+              />
+            </div>
           </div>
 
           {(isReviewMode || isRepeatMode) && (

@@ -8,7 +8,7 @@ export default function Home() {
       <Header />
 
       <main className="flex-1">
-        <section className="relative overflow-hidden px-6 py-20 md:py-28">
+        <section className="relative overflow-hidden px-4 py-16 sm:px-6 sm:py-20 md:py-28">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-100 via-transparent to-transparent dark:from-orange-950/30" />
 
           <div className="relative mx-auto max-w-6xl text-center">
@@ -16,7 +16,7 @@ export default function Home() {
               Vocabulary training, reimagined
             </p>
 
-            <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-zinc-900 md:text-6xl dark:text-zinc-50">
+            <h1 className="mx-auto max-w-3xl text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl md:text-6xl dark:text-zinc-50">
               Learn words that{" "}
               <span className="bg-gradient-to-r from-orange-500 to-rose-500 bg-clip-text text-transparent">
                 actually stick
@@ -55,7 +55,7 @@ export default function Home() {
 
         <section
           id="how-it-works"
-          className="border-t border-zinc-200 bg-white px-6 py-20 dark:border-zinc-800 dark:bg-zinc-900"
+          className="border-t border-zinc-200 bg-white px-4 py-16 sm:px-6 sm:py-20 dark:border-zinc-800 dark:bg-zinc-900"
         >
           <div className="mx-auto max-w-6xl">
             <h2 className="text-center text-3xl font-bold text-zinc-900 dark:text-zinc-50">

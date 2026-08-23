@@ -1,7 +1,9 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer className="border-t border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 py-12 sm:flex-row">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6 sm:py-12">
         <div className="text-center sm:text-left">
           <p className="text-lg font-bold">yap</p>
           <p className="mt-1 text-sm text-zinc-500">
@@ -9,19 +11,28 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="flex gap-8 text-sm text-zinc-500">
-          <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-300">
+        <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-zinc-500">
+          <Link
+            href="/legal#datenschutz"
+            className="hover:text-zinc-900 dark:hover:text-zinc-300"
+          >
             Privacy
-          </a>
-          <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-300">
+          </Link>
+          <Link
+            href="/legal#nutzungsbedingungen"
+            className="hover:text-zinc-900 dark:hover:text-zinc-300"
+          >
             Terms
-          </a>
-          <a href="#" className="hover:text-zinc-900 dark:hover:text-zinc-300">
-            Contact
-          </a>
+          </Link>
+          <Link
+            href="/legal#impressum"
+            className="hover:text-zinc-900 dark:hover:text-zinc-300"
+          >
+            Impressum
+          </Link>
         </div>
 
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-zinc-400" suppressHydrationWarning>
           &copy; {new Date().getFullYear()} yap. All rights reserved.
         </p>
       </div>

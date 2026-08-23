@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import VocabularyCard from "./VocabularyCard";
+import CollocationSuggestionPanel from "./collocations/CollocationSuggestionPanel";
+import { findCollocationsForWord } from "../data/collocations";
 
 const emptyForm = {
   theme_pack: "",
@@ -15,9 +17,20 @@ export default function CustomCardForm({ onAdd }) {
   const [form, setForm] = useState(emptyForm);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
+  const [pendingCard, setPendingCard] = useState(null);
+  const [showCollocations, setShowCollocations] = useState(false);
 
   function handleChange(e) {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setError("");
+  }
+
+  function finishAdd(cardData) {
+    onAdd(cardData);
+    setForm(emptyForm);
+    setShowForm(false);
+    setPendingCard(null);
+    setShowCollocations(false);
     setError("");
   }
 
@@ -37,17 +50,22 @@ export default function CustomCardForm({ onAdd }) {
       return;
     }
 
-    onAdd({
+    const cardData = {
       theme_pack: form.theme_pack.trim() || "My Cards",
       english_word: form.english_word.trim(),
       german_word: form.german_word.trim(),
       german_sentence: form.german_sentence.trim(),
       english_sentence: form.english_sentence.trim(),
-    });
+    };
 
-    setForm(emptyForm);
-    setShowForm(false);
-    setError("");
+    const match = findCollocationsForWord(cardData.english_word);
+    if (match) {
+      setPendingCard(cardData);
+      setShowCollocations(true);
+      return;
+    }
+
+    finishAdd(cardData);
   }
 
   return (
@@ -175,6 +193,13 @@ export default function CustomCardForm({ onAdd }) {
           >
             Save card
           </button>
+
+          {showCollocations && pendingCard && (
+            <CollocationSuggestionPanel
+              englishWord={pendingCard.english_word}
+              onDone={() => finishAdd(pendingCard)}
+            />
+          )}
         </form>
       )}
     </div>

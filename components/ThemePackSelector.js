@@ -50,6 +50,9 @@ export default function ThemePackSelector({ packs, selectedSlug, onSelect }) {
                 />
               </div>
             )}
+            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
+              Study now →
+            </span>
           </button>
         );
       })}

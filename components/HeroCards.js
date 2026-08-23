@@ -31,14 +31,18 @@ const sampleWords = [
 
 export default function HeroCards() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6">
+    <div className="-mx-2 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-2 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0">
       {sampleWords.map((card, index) => (
-        <VocabularyCard
+        <div
           key={card.id}
-          {...card}
-          cardNumber={`${index + 1}/3`}
-          accentIndex={index}
-        />
+          className="w-[min(260px,78vw)] shrink-0 snap-center sm:w-auto sm:shrink"
+        >
+          <VocabularyCard
+            {...card}
+            cardNumber={`${index + 1}/3`}
+            accentIndex={index}
+          />
+        </div>
       ))}
     </div>
   );
